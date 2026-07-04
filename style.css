@@ -1,0 +1,81 @@
+:root {
+    --cyan: #00f3ff;
+    --purple: #bc13fe;
+}
+
+body {
+    cursor: none; /* Hide default cursor to use custom one */
+    font-family: 'Inter', sans-serif;
+}
+
+h1, h2, h3, h4, .font-orbitron {
+    font-family: 'Orbitron', sans-serif;
+}
+
+/* Smooth scroll container for Lenis */
+html.lenis {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling {
+  margin-top: 0;
+}
+
+/* Custom Cursor Styles */
+#cursor {
+    transition: transform 0.1s ease-out;
+    mix-blend-mode: difference;
+}
+
+#cursor-follower {
+    transition: transform 0.2s ease-out;
+}
+
+/* Glow Effect */
+.text-glow {
+    text-shadow: 0 0 10px rgba(0, 243, 255, 0.5), 0 0 20px rgba(0, 243, 255, 0.3);
+}
+
+.bg-glow {
+    box-shadow: 0 0 30px rgba(0, 243, 255, 0.2);
+}
+
+/* Project Card Image Zoom */
+.project-card img {
+    will-change: transform;
+}
+
+/* Selection Color */
+::selection {
+    background-color: var(--cyan);
+    color: black;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 5px;
+}
+
+::-webkit-scrollbar-track {
+    background: #050505;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--cyan);
+}
