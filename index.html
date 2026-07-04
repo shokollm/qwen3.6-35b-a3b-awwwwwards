@@ -3,173 +3,1924 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NEON | Portfolio Experience</title>
+    <title>PLAYER ONE — Creative Developer Portfolio</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
-    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        neon: {
+                            cyan: '#00f0ff',
+                            magenta: '#ff00ff',
+                            yellow: '#f0ff00',
+                            green: '#00ff88',
+                            red: '#ff0055',
+                            orange: '#ff6600',
+                        },
+                        dark: {
+                            100: '#1a1a2e',
+                            200: '#16213e',
+                            300: '#0f3460',
+                            400: '#0a0a1a',
+                            500: '#050510',
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'monospace'],
+                        rajdhani: ['Rajdhani', 'sans-serif'],
+                        spaceMono: ['Space Mono', 'monospace'],
+                    },
+                    animation: {
+                        'glitch-1': 'glitch-1 0.4s infinite',
+                        'glitch-2': 'glitch-2 0.4s infinite',
+                        'scan': 'scan 3s linear infinite',
+                        'pulse-neon': 'pulse-neon 2s ease-in-out infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'slide-up': 'slide-up 0.6s ease-out',
+                        'fade-in': 'fade-in 0.8s ease-out',
+                        'typing': 'typing 3s steps(20) infinite',
+                        'spin-slow': 'spin 8s linear infinite',
+                        'dash': 'dash 2s linear infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: none;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: #00f0ff #0a0a1a;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a1a; }
+        ::-webkit-scrollbar-thumb { background: #00f0ff; border-radius: 3px; }
+
+        body {
+            background: #050510;
+            color: #ffffff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Custom Cursor */
+        #cursor {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #00f0ff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+            mix-blend-mode: difference;
+        }
+
+        #cursor-dot {
+            width: 5px;
+            height: 5px;
+            background: #ff00ff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            transition: transform 0.05s ease;
+        }
+
+        #cursor.hover {
+            transform: scale(2.5);
+            background: rgba(255, 0, 255, 0.15);
+            border-color: #ff00ff;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #050510;
+            z-index: 99998;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-bar {
+            width: 300px;
+            height: 3px;
+            background: #1a1a2e;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 30px;
+            position: relative;
+        }
+
+        .loader-bar::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00f0ff, #ff00ff);
+            animation: load 2s ease-out forwards;
+            border-radius: 2px;
+            box-shadow: 0 0 20px #00f0ff;
+        }
+
+        @keyframes load {
+            to { width: 100%; }
+        }
+
+        .loader-text {
+            font-family: 'Space Mono', monospace;
+            color: #00f0ff;
+            font-size: 12px;
+            margin-top: 15px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .loader-percentage {
+            font-family: 'Orbitron', monospace;
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00f0ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-top: 10px;
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            animation: glitch-1 0.3s infinite linear alternate-reverse;
+            color: #00f0ff;
+            z-index: -1;
+        }
+
+        .glitch::after {
+            animation: glitch-2 0.3s infinite linear alternate-reverse;
+            color: #ff00ff;
+            z-index: -2;
+        }
+
+        @keyframes glitch-1 {
+            0% { clip-path: inset(20% 0 60% 0); transform: translate(-3px, -2px); }
+            20% { clip-path: inset(60% 0 10% 0); transform: translate(3px, 2px); }
+            40% { clip-path: inset(40% 0 30% 0); transform: translate(-3px, 2px); }
+            60% { clip-path: inset(80% 0 5% 0); transform: translate(3px, -2px); }
+            80% { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 2px); }
+            100% { clip-path: inset(30% 0 50% 0); transform: translate(3px, -2px); }
+        }
+
+        @keyframes glitch-2 {
+            0% { clip-path: inset(60% 0 10% 0); transform: translate(3px, 2px); }
+            20% { clip-path: inset(20% 0 60% 0); transform: translate(-3px, -2px); }
+            40% { clip-path: inset(70% 0 10% 0); transform: translate(3px, -2px); }
+            60% { clip-path: inset(30% 0 40% 0); transform: translate(-3px, 2px); }
+            80% { clip-path: inset(50% 0 20% 0); transform: translate(3px, -2px); }
+            100% { clip-path: inset(10% 0 80% 0); transform: translate(-3px, 2px); }
+        }
+
+        @keyframes pulse-neon {
+            0%, 100% { filter: drop-shadow(0 0 5px currentColor); }
+            50% { filter: drop-shadow(0 0 20px currentColor); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes fade-in {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slide-up {
+            from { opacity: 0; transform: translateY(60px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes scan {
+            0% { top: 0; }
+            100% { top: 100%; }
+        }
+
+        @keyframes dash {
+            to { stroke-dashoffset: 0; }
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        @keyframes count-up {
+            from { opacity: 0; transform: scale(0.5); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Particle Canvas */
+        #particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .hero-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            transform: perspective(500px) rotateX(60deg);
+            transform-origin: center top;
+            animation: grid-move 4s linear infinite;
+        }
+
+        @keyframes grid-move {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 60px; }
+        }
+
+        .scan-line {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.3), transparent);
+            animation: scan 4s linear infinite;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(3rem, 10vw, 8rem);
+            font-weight: 900;
+            line-height: 1;
+            letter-spacing: -2px;
+        }
+
+        .hero-subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: clamp(0.8rem, 2vw, 1.2rem);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 20px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 8px 20px;
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            color: #00f0ff;
+            margin-top: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-tag::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #00f0ff, #ff00ff);
+            opacity: 0.1;
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .hero-tag:hover::before {
+            transform: translateX(0);
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1em;
+            background: #00f0ff;
+            margin-left: 5px;
+            animation: blink 1s infinite;
+            vertical-align: middle;
+        }
+
+        /* Section Styles */
+        section {
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-divider {
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00f0ff, #ff00ff, transparent);
+            position: relative;
+        }
+
+        .section-divider::before {
+            content: '◆';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: #050510;
+            padding: 0 20px;
+            color: #00f0ff;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* About Section - Player Stats */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.8), rgba(10, 10, 26, 0.9));
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00f0ff, #ff00ff);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-card:hover::before {
+            opacity: 1;
+        }
+
+        .stat-card:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 240, 255, 0.1);
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00f0ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 8px;
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 2px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1.5s ease-out;
+            width: 0%;
+        }
+
+        .stat-bar-fill.cyan { background: linear-gradient(90deg, #00f0ff, #0088ff); box-shadow: 0 0 10px rgba(0, 240, 255, 0.5); }
+        .stat-bar-fill.magenta { background: linear-gradient(90deg, #ff00ff, #ff0055); box-shadow: 0 0 10px rgba(255, 0, 255, 0.5); }
+        .stat-bar-fill.yellow { background: linear-gradient(90deg, #f0ff00, #00ff88); box-shadow: 0 0 10px rgba(240, 255, 0, 0.5); }
+        .stat-bar-fill.green { background: linear-gradient(90deg, #00ff88, #00f0ff); box-shadow: 0 0 10px rgba(0, 255, 136, 0.5); }
+
+        /* Skills Section - Inventory */
+        .skill-item {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.6), rgba(10, 10, 26, 0.8));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-item:hover {
+            border-color: rgba(0, 240, 255, 0.2);
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05), rgba(26, 26, 46, 0.8));
+            transform: translateX(10px);
+        }
+
+        .skill-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        .skill-icon::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: 10px;
+            border: 1px solid;
+            opacity: 0.5;
+        }
+
+        .skill-info {
+            flex: 1;
+        }
+
+        .skill-name {
+            font-family: 'Orbitron', monospace;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .skill-level {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        .skill-bar {
+            width: 100%;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .skill-bar-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 1.5s ease-out;
+            width: 0%;
+        }
+
+        /* Projects Section - Quest Log */
+        .quest-card {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.6), rgba(10, 10, 26, 0.8));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+        }
+
+        .quest-card:hover {
+            border-color: rgba(0, 240, 255, 0.3);
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), 0 0 30px rgba(0, 240, 255, 0.1);
+        }
+
+        .quest-image {
+            width: 100%;
+            height: 250px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quest-image-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .quest-card:hover .quest-image-bg {
+            transform: scale(1.1);
+        }
+
+        .quest-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(5, 5, 16, 0.95), rgba(5, 5, 16, 0.3));
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 25px;
+        }
+
+        .quest-status {
+            font-family: 'Space Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 4px 12px;
+            border-radius: 3px;
+            display: inline-block;
+            width: fit-content;
+            margin-bottom: 10px;
+        }
+
+        .quest-status.completed {
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .quest-status.progress {
+            background: rgba(240, 255, 0, 0.15);
+            color: #f0ff00;
+            border: 1px solid rgba(240, 255, 0, 0.3);
+        }
+
+        .quest-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .quest-desc {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.6;
+        }
+
+        .quest-tags {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quest-tag {
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 3px;
+            background: rgba(0, 240, 255, 0.08);
+            color: #00f0ff;
+            border: 1px solid rgba(0, 240, 255, 0.15);
+        }
+
+        .quest-reward {
+            font-family: 'Orbitron', monospace;
+            font-size: 11px;
+            color: #ff00ff;
+            margin-top: 15px;
+            letter-spacing: 2px;
+        }
+
+        /* Experience Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: linear-gradient(to bottom, #00f0ff, #ff00ff, #00f0ff);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.6), rgba(10, 10, 26, 0.8));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            transition: all 0.4s ease;
+        }
+
+        .timeline-item:hover {
+            border-color: rgba(0, 240, 255, 0.2);
+            background: linear-gradient(135deg, rgba(0, 240, 255, 0.05), rgba(26, 26, 46, 0.8));
+            transform: translateX(10px);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -33px;
+            top: 30px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #00f0ff;
+            box-shadow: 0 0 15px #00f0ff;
+            border: 2px solid #050510;
+        }
+
+        .timeline-date {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: #00f0ff;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+        }
+
+        .timeline-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .timeline-role {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 14px;
+            color: #ff00ff;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+        }
+
+        .timeline-desc {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.7;
+        }
+
+        /* Contact Section - Multiplayer */
+        .contact-card {
+            background: linear-gradient(135deg, rgba(26, 26, 46, 0.6), rgba(10, 10, 26, 0.8));
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #00f0ff, #ff00ff);
+        }
+
+        .form-input {
+            width: 100%;
+            background: rgba(10, 10, 26, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            padding: 14px 18px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 15px;
+            color: #ffffff;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.15);
+        }
+
+        .form-input::placeholder {
+            color: rgba(255, 255, 255, 0.3);
+            font-family: 'Space Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            font-family: 'Orbitron', monospace;
+            font-size: 13px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 16px 40px;
+            border: none;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #00f0ff, #0088ff);
+            color: #050510;
+            font-weight: 700;
+            cursor: none;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #ff00ff, #ff0055);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .btn-primary:hover::before {
+            opacity: 1;
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+        }
+
+        .nav-link {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            transition: all 0.3s ease;
+            position: relative;
+            text-decoration: none;
+            padding: 5px 0;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0%;
+            height: 1px;
+            background: #00f0ff;
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover {
+            color: #00f0ff;
+        }
+
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Floating Elements */
+        .floating-hex {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 1px solid rgba(0, 240, 255, 0.1);
+            transform: rotate(45deg);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* Grid pattern overlay */
+        .grid-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 50px,
+                rgba(0, 240, 255, 0.01) 50px,
+                rgba(0, 240, 255, 0.01) 51px
+            ),
+            repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 50px,
+                rgba(0, 240, 255, 0.01) 50px,
+                rgba(0, 240, 255, 0.01) 51px
+            );
+        }
+
+        /* Noise overlay */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #cursor, #cursor-dot { display: none; }
+            * { cursor: auto; }
+        }
+
+        /* Marquee */
+        .marquee-container {
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-content {
+            display: inline-block;
+            animation: marquee 20s linear infinite;
+        }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Glow text */
+        .glow-cyan {
+            text-shadow: 0 0 10px rgba(0, 240, 255, 0.5), 0 0 40px rgba(0, 240, 255, 0.2);
+        }
+
+        .glow-magenta {
+            text-shadow: 0 0 10px rgba(255, 0, 255, 0.5), 0 0 40px rgba(255, 0, 255, 0.2);
+        }
+
+        /* Hamburger */
+        .hamburger span {
+            display: block;
+            width: 25px;
+            height: 2px;
+            background: #fff;
+            margin: 5px 0;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(5px, 5px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(5px, -5px);
+        }
+
+        .mobile-menu {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 16, 0.98);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .mobile-menu.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .mobile-menu .nav-link {
+            font-size: 20px;
+            letter-spacing: 5px;
+        }
+    </style>
 </head>
-<body class="bg-[#050505] text-white overflow-x-hidden">
+<body>
 
     <!-- Custom Cursor -->
-    <div id="cursor" class="fixed w-8 h-8 border border-cyan-400 rounded-full pointer-events-none z-[9999] mix-blend-difference"></div>
-    <div id="cursor-follower" class="fixed w-2 h-2 bg-cyan-400 rounded-full pointer-events-none z-[9999]"></div>
+    <div id="cursor"></div>
+    <div id="cursor-dot"></div>
 
-    <!-- Preloader -->
-    <div id="preloader" class="fixed inset-0 bg-black z-[10000] flex items-center justify-center">
-        <div class="text-center">
-            <h1 id="loader-text" class="text-4xl font-black tracking-tighter font-[Orbitron] text-cyan-500">INITIALIZING...</h1>
-            <div class="w-48 h-[2px] bg-gray-800 mt-4 overflow-hidden">
-                <div id="loader-bar" class="w-0 h-full bg-cyan-500"></div>
+    <!-- Overlays -->
+    <div class="grid-overlay"></div>
+    <div class="noise-overlay"></div>
+    <canvas id="particles"></canvas>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="font-orbitron text-neon-cyan text-sm tracking-[8px] uppercase mb-2">Initializing</div>
+        <div class="loader-percentage" id="load-percentage">0%</div>
+        <div class="loader-bar"></div>
+        <div class="loader-text" id="load-status">LOADING ASSETS...</div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="#home" class="nav-link text-white" onclick="closeMobileMenu()">HOME</a>
+        <a href="#about" class="nav-link" onclick="closeMobileMenu()">STATS</a>
+        <a href="#skills" class="nav-link" onclick="closeMobileMenu()">INVENTORY</a>
+        <a href="#projects" class="nav-link" onclick="closeMobileMenu()">QUESTS</a>
+        <a href="#experience" class="nav-link" onclick="closeMobileMenu()">ACHIEVEMENTS</a>
+        <a href="#contact" class="nav-link" onclick="closeMobileMenu()">CONTACT</a>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-[100] px-6 py-4 flex items-center justify-between transition-all duration-300" id="navbar">
+        <a href="#home" class="font-orbitron font-bold text-xl tracking-wider glow-cyan">
+            P<span class="text-neon-cyan">LAYER</span> ONE
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#about" class="nav-link">STATS</a>
+            <a href="#skills" class="nav-link">INVENTORY</a>
+            <a href="#projects" class="nav-link">QUESTS</a>
+            <a href="#experience" class="nav-link">ACHIEVEMENTS</a>
+            <a href="#contact" class="nav-link">CONTACT</a>
+        </div>
+        <button class="hamburger md:hidden z-[101]" onclick="toggleMobileMenu()" id="hamburger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="hero-grid"></div>
+        <div class="scan-line"></div>
+        
+        <div class="floating-hex" style="top: 20%; left: 10%; animation-delay: 0s;"></div>
+        <div class="floating-hex" style="top: 60%; right: 15%; animation-delay: 1s;"></div>
+        <div class="floating-hex" style="bottom: 20%; left: 20%; animation-delay: 2s; width: 40px; height: 40px;"></div>
+        
+        <div class="hero-content">
+            <div class="hero-subtitle tracking-[8px] mb-4 reveal">
+                <span class="text-neon-cyan">[</span> CREATIVE DEVELOPER <span class="text-neon-cyan">]</span>
+            </div>
+            <h1 class="hero-title reveal reveal-delay-1">
+                <span class="glitch" data-text="PLAYER">PLAYER</span><br>
+                <span class="bg-gradient-to-r from-neon-cyan via-purple-400 to-neon-magenta bg-clip-text text-[12%] font-black" style="-webkit-text-fill-color: transparent;">
+                    <span class="glitch" data-text="ONE">ONE</span>
+                </span>
+            </h1>
+            <div class="typing-wrapper font-space-mono text-sm tracking-[4px] text-white/40 mt-6 mb-0" id="typing-text">
+            </div>
+            <span class="typing-cursor"></span>
+            </div>
+            <a href="#projects" class="hero-tag reveal reveal-delay-3 hover:cursor">
+                <span class="mr-2">▶</span> VIEW QUEST LOG
+            </a>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce">
+            <svg class="w-6 h-6 text-neon-cyan animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- About / Stats Section -->
+    <section id="about" class="py-24 px-6 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="reveal text-center mb-16">
+                <p class="section-subtitle mb-3">Character Info</p>
+                <h2 class="section-title glow-cyan">PLAYER STATS</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="stat-card reveal reveal-delay-1 text-center">
+                    <div class="stat-value" data-target="5">0</div>
+                    <div class="stat-label">Years Played</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill cyan" data-width="70"></div>
+                    </div>
+                </div>
+                <div class="stat-card reveal reveal-delay-2 text-center">
+                    <div class="stat-value" data-target="47">0</div>
+                    <div class="stat-label">Quests Complete</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill magenta" data-width="85"></div>
+                    </div>
+                </div>
+                <div class="stat-card reveal reveal-delay-3 text-center">
+                    <div class="stat-value" data-target="120">0</div>
+                    <div class="stat-label">Lines of Code</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill yellow" data-width="95"></div>
+                    </div>
+                </div>
+                <div class="stat-card reveal reveal-delay-4 text-center">
+                    <div class="stat-value" data-target="99">0</div>
+                    <div class="stat-label">Coffee Cups</div>
+                    <div class="stat-bar">
+                        <div class="stat-bar-fill green" data-width="90"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-16 reveal">
+                <div class="stat-card p-8">
+                    <div class="flex flex-col md:flex-row items-start gap-8">
+                        <div class="flex-1">
+                            <h3 class="font-orbitron font-bold text-xl mb-2 glow-cyan">ABOUT PLAYER</h3>
+                            <p class="text-white/60 leading-relaxed mt-4 text-lg">
+                                A creative developer who lives at the intersection of <span class="text-neon-cyan">design</span> and <span class="text-neon-magenta">code</span>. 
+                                Crafting immersive digital experiences one pixel at a time. Specializing in building performant, accessible, 
+                                and visually stunning web applications that push the boundaries of what's possible on the web.
+                            </p>
+                            <p class="text-white/60 leading-relaxed mt-3 text-lg">
+                                When I'm not coding, you'll find me exploring game design, experimenting with creative coding, 
+                                or grinding through the latest indie titles for inspiration.
+                            </p>
+                        </div>
+                        <div class="stat-card text-center md:w-48">
+                            <div class="text-4xl font-orbitron font-black bg-gradient-to-r from-neon-yellow to-neon-orange bg-clip-text text-transparent" style="-webkit-text-fill-color: transparent;">
+                                LVL <span class="counter" data-target="25">0</span>
+                            </div>
+                            <div class="stat-label mt-2">CURRENT LEVEL</div>
+                            <div class="stat-bar mt-3">
+                                <div class="stat-bar-fill cyan" data-width="65" style="width: 65%;"></div>
+                            </div>
+                            <div class="font-space-mono text-xs text-white/30 mt-2">XP: 6,500 / 10,000</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Skills / Inventory Section -->
+    <section id="skills" class="py-24 px-6 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="reveal text-center mb-16">
+                <p class="section-subtitle mb-3">Equipment & Abilities</p>
+                <h2 class="section-title glow-magenta">INVENTORY</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="skill-item reveal reveal-delay-1">
+                    <div class="skill-icon" style="background: rgba(0, 240, 255, 0.1); border-color: rgba(0, 240, 255, 0.3);">
+                        <span style="color: #00f0ff;">⚔️</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #00f0ff;">JavaScript / TypeScript</div>
+                        <div class="skill-level">Level 95 — Epic</div>
+                        <div class="skill-bar"><div class="skill-bar-fill cyan" data-width="95"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-item reveal reveal-delay-1">
+                    <div class="skill-icon" style="background: rgba(255, 0, 255, 0.1); border-color: rgba(255, 0, 255, 0.3);">
+                        <span style="color: #ff00ff;">🛡️</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #ff00ff;">React / Next.js</div>
+                        <div class="skill-level">Level 92 — Epic</div>
+                        <div class="skill-bar"><div class="skill-bar-fill magenta" data-width="92"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-item reveal reveal-delay-2">
+                    <div class="skill-icon" style="background: rgba(240, 255, 0, 0.1); border-color: rgba(240, 255, 0, 0.3);">
+                        <span style="color: #f0ff00;">🔮</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #f0ff00;">Three.js / WebGL</div>
+                        <div class="skill-level">Level 78 — Rare</div>
+                        <div class="skill-bar"><div class="skill-bar-fill yellow" data-width="78"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-item reveal reveal-delay-2">
+                    <div class="skill-icon" style="background: rgba(0, 255, 136, 0.1); border-color: rgba(0, 255, 136, 0.3);">
+                        <span style="color: #00ff88;">🎨</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #00ff88;">CSS / Tailwind / GSAP</div>
+                        <div class="skill-level">Level 96 — Legendary</div>
+                        <div class="skill-bar"><div class="skill-bar-fill green" data-width="96"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-item reveal reveal-delay-3">
+                    <div class="skill-icon" style="background: rgba(255, 0, 85, 0.1); border-color: rgba(255, 0, 85, 0.3);">
+                        <span style="color: #ff0055;">🗡️</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #ff0055;">Node.js / Express</div>
+                        <div class="skill-level">Level 85 — Rare</div>
+                        <div class="skill-bar"><div class="skill-bar-fill cyan" data-width="85"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-item reveal reveal-delay-3">
+                    <div class="skill-icon" style="background: rgba(100, 100, 255, 0.1); border-color: rgba(100, 100, 255, 0.3);">
+                        <span style="color: #6666ff;">⚗️</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #6666ff;">Python / AI / ML</div>
+                        <div class="skill-level">Level 70 — Uncommon</div>
+                        <div class="skill-bar"><div class="skill-bar-fill magenta" data-width="70"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-item reveal reveal-delay-4">
+                    <div class="skill-icon" style="background: rgba(255, 100, 0, 0.1); border-color: rgba(255, 100, 0, 0.3);">
+                        <span style="color: #ff6600;">🏹</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #ff6600;">PostgreSQL / MongoDB</div>
+                        <div class="skill-level">Level 82 — Rare</div>
+                        <div class="skill-bar"><div class="skill-bar-fill yellow" data-width="82"></div></div>
+                    </div>
+                </div>
+
+                <div class="skill-item reveal reveal-delay-4">
+                    <div class="skill-icon" style="background: rgba(0, 200, 255, 0.1); border-color: rgba(0, 200, 255, 0.3);">
+                        <span style="color: #00c8ff;">🧙</span>
+                    </div>
+                    <div class="skill-info">
+                        <div class="skill-name" style="color: #00c8ff;">UI/UX Design</div>
+                        <div class="skill-level">Level 88 — Epic</div>
+                        <div class="skill-bar"><div class="skill-bar-fill green" data-width="88"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Projects / Quest Log Section -->
+    <section id="projects" class="py-24 px-6 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="reveal text-center mb-16">
+                <p class="section-subtitle mb-3">Completed & Active Missions</p>
+                <h2 class="section-title glow-cyan">QUEST LOG</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Quest 1 -->
+                <div class="quest-card reveal reveal-delay-1 group">
+                    <div class="quest-image">
+                        <div class="quest-image-bg" style="background: linear-gradient(135deg, #0a0a3a, #1a0a4a, #0a1a4a); display: flex; align-items: center; justify-content: center; font-size: 80px;">
+                            🌐
+                        </div>
+                        <div class="quest-overlay">
+                            <span class="quest-status completed">✓ COMPLETED</span>
+                            <h3 class="quest-title">Nebula Dashboard</h3>
+                            <p class="quest-desc">Real-time analytics dashboard with WebGL visualizations and live data streaming.</p>
+                            <div class="quest-tags">
+                                <span class="quest-tag">React</span>
+                                <span class="quest-tag">Three.js</span>
+                                <span class="quest-tag">WebSocket</span>
+                            </div>
+                            <div class="quest-reward">REWARD: ★★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 2 -->
+                <div class="quest-card reveal reveal-delay-2 group">
+                    <div class="quest-image">
+                        <div class="quest-image-bg" style="background: linear-gradient(135deg, #1a0a2a, #2a0a1a, #1a0a3a); display: flex; align-items: center; justify-content: center; font-size: 80px;">
+                            🎮
+                        </div>
+                        <div class="quest-overlay">
+                            <span class="quest-status completed">✓ COMPLETED</span>
+                            <h3 class="quest-title">ArcadeVerse</h3>
+                            <p class="quest-desc">Browser-based retro gaming platform with multiplayer support and leaderboard.</p>
+                            <div class="quest-tags">
+                                <span class="quest-tag">Next.js</span>
+                                <span class="quest-tag">Canvas</span>
+                                <span class="quest-tag">Firebase</span>
+                            </div>
+                            <div class="quest-reward">REWARD: ★★★★★☆</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 3 -->
+                <div class="quest-card reveal reveal-delay-3 group">
+                    <div class="quest-image">
+                        <div class="quest-image-bg" style="background: linear-gradient(135deg, #0a2a1a, #1a3a0a, #0a3a2a); display: flex; align-items: center; justify-content: center; font-size: 80px;">
+                            🤖
+                        </div>
+                        <div class="quest-overlay">
+                            <span class="quest-status progress">◉ IN PROGRESS</span>
+                            <h3 class="quest-title">Neural Canvas</h3>
+                            <p class="quest-desc">AI-powered creative tool for generating visual art through natural language prompts.</p>
+                            <div class="quest-tags">
+                                <span class="quest-tag">Python</span>
+                                <span class="quest-tag">TensorFlow</span>
+                                <span class="quest-tag">React</span>
+                            </div>
+                            <div class="quest-reward">REWARD: ★★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 4 -->
+                <div class="quest-card reveal reveal-delay-1 group">
+                    <div class="quest-image">
+                        <div class="quest-image-bg" style="background: linear-gradient(135deg, #2a1a0a, #3a1a0a, #2a0a1a); display: flex; align-items: center; justify-content: center; font-size: 80px;">
+                            🎵
+                        </div>
+                        <div class="quest-overlay">
+                            <span class="quest-status completed">✓ COMPLETED</span>
+                            <h3 class="quest-title">SynthWave FM</h3>
+                            <p class="quest-desc">Music streaming service with spatial audio and immersive visual experience.</p>
+                            <div class="quest-tags">
+                                <span class="quest-tag">Vue.js</span>
+                                <span class="quest-tag">WebAudio</span>
+                                <span class="quest-tag">Node.js</span>
+                            </div>
+                            <div class="quest-reward">REWARD: ★★★★☆☆</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 5 -->
+                <div class="quest-card reveal reveal-delay-2 group">
+                    <div class="quest-image">
+                        <div class="quest-image-bg" style="background: linear-gradient(135deg, #0a1a3a, #1a2a4a, #0a0a4a); display: flex; align-items: center; justify-content: center; font-size: 80px;">
+                            📱
+                        </div>
+                        <div class="quest-overlay">
+                            <span class="quest-status progress">◉ IN PROGRESS</span>
+                            <h3 class="quest-title">CryptoQuest</h3>
+                            <p class="quest-desc">Gamified learning platform for blockchain technology with interactive quests.</p>
+                            <div class="quest-tags">
+                                <span class="quest-tag">React Native</span>
+                                <span class="quest-tag">Solidity</span>
+                                <span class="quest-tag">GraphQL</span>
+                            </div>
+                            <div class="quest-reward">REWARD: ★★★★★☆</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 6 -->
+                <div class="quest-card reveal reveal-delay-3 group">
+                    <div class="quest-image">
+                        <div class="quest-image-bg" style="background: linear-gradient(135deg, #3a0a2a, #2a0a3a, #1a0a4a); display: flex; align-items: center; justify-content: center; font-size: 80px;">
+                            🌙
+                        </div>
+                        <div class="quest-overlay">
+                            <span class="quest-status completed">✓ COMPLETED</span>
+                            <h3 class="quest-title">DarkMatter UI</h3>
+                            <p class="quest-desc">Open-source component library with 50+ customizable, accessible components.</p>
+                            <div class="quest-tags">
+                                <span class="quest-tag">TypeScript</span>
+                                <span class="quest-tag">Storybook</span>
+                                <span class="quest-tag">Figma</span>
+                            </div>
+                            <div class="quest-reward">REWARD: ★★★★★★</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Experience / Achievements Section -->
+    <section id="experience" class="py-24 px-6 relative">
+        <div class="max-w-4xl mx-auto">
+            <div class="reveal text-center mb-16">
+                <p class="section-subtitle mb-3">Career Progression</p>
+                <h2 class="section-title glow-magenta">ACHIEVEMENTS</h2>
+            </div>
+
+            <div class="timeline">
+                <div class="timeline-item reveal">
+                    <div class="timeline-date">2024 — PRESENT</div>
+                    <div class="timeline-title">Senior Creative Developer</div>
+                    <div class="timeline-role">@ Neon Digital Studio</div>
+                    <p class="timeline-desc">
+                        Leading the creative development team, crafting award-winning web experiences. 
+                        Specializing in interactive installations and immersive storytelling through code.
+                    </p>
+                </div>
+
+                <div class="timeline-item reveal">
+                    <div class="timeline-date">2022 — 2024</div>
+                    <div class="timeline-title">Frontend Engineer</div>
+                    <div class="timeline-role">@ Pixel Forge Inc.</div>
+                    <p class="timeline-desc">
+                        Built high-performance web applications with React and Next.js. 
+                        Implemented complex animations and interactive 3D experiences using Three.js and GSAP.
+                    </p>
+                </div>
+
+                <div class="timeline-item reveal">
+                    <div class="timeline-date">2021 — 2022</div>
+                    <div class="timeline-title">UI/UX Developer</div>
+                    <div class="timeline-role">@ Quantum Labs</div>
+                    <p class="timeline-desc">
+                        Designed and developed user interfaces for SaaS products. 
+                        Conducted user research and implemented design systems at scale.
+                    </p>
+                </div>
+
+                <div class="timeline-item reveal">
+                    <div class="timeline-date">2020 — 2021</div>
+                    <div class="timeline-title">Junior Developer</div>
+                    <div class="timeline-role">@ StartUp Nexus</div>
+                    <p class="timeline-desc">
+                        Started my journey building web applications from scratch. 
+                        Learned the fundamentals of frontend development, version control, and agile methodologies.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- Marquee -->
+    <div class="py-12 overflow-hidden bg-dark-400/50 border-y border-white/5">
+        <div class="marquee-container">
+            <div class="marquee-content font-orbitron text-4xl font-black tracking-wider">
+                <span class="text-white/5 mx-8">CREATIVE DEVELOPER</span>
+                <span class="text-neon-cyan mx-8">◆</span>
+                <span class="text-white/5 mx-8">UI/UX DESIGNER</span>
+                <span class="text-neon-magenta mx-8">◆</span>
+                <span class="text-white/5 mx-8">GAME ENTHUSIAST</span>
+                <span class="text-neon-cyan mx-8">◆</span>
+                <span class="text-white/5 mx-8">CREATIVE DEVELOPER</span>
+                <span class="text-neon-magenta mx-8">◆</span>
+                <span class="text-white/5 mx-8">UI/UX DESIGNER</span>
+                <span class="text-neon-cyan mx-8">◆</span>
+                <span class="text-white/5 mx-8">GAME ENTHUSIAST</span>
+                <span class="text-neon-magenta mx-8">◆</span>
+                <span class="text-white/5 mx-8">CREATIVE DEVELOPER</span>
+                <span class="text-neon-cyan mx-8">◆</span>
+                <span class="text-white/5 mx-8">UI/UX DESIGNER</span>
+                <span class="text-neon-magenta mx-8">◆</span>
+                <span class="text-white/5 mx-8">GAME ENTHUSIAST</span>
+                <span class="text-neon-cyan mx-8">◆</span>
             </div>
         </div>
     </div>
 
-    <!-- Navigation -->
-    <nav class="fixed top-0 left-0 w-full p-8 flex justify-between items-center z-50 mix-blend-difference">
-        <div class="text-2xl font-black tracking-widest font-[Orbitron] text-cyan-400">NEON_OS</div>
-        <div class="space-x-8 hidden md:flex text-sm font-medium tracking-[0.2em] uppercase">
-            <a href="#home" class="hover:text-cyan-400 transition-colors">Home</a>
-            <a href="#work" class="hover:text-cyan-400 transition-colors">Projects</a>
-            <a href="#about" class="hover:text-cyan-400 transition-colors">About</a>
-            <a href="#contact" class="hover:text-cyan-400 transition-colors">Connect</a>
-        </div>
-        <div class="md:hidden text-cyan-400">MENU</div>
-    </nav>
-
-    <!-- Hero Section -->
-    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <div class="absolute inset-0 opacity-20">
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-cyan-500/20 via-transparent to-transparent"></div>
-            <div class="grid grid-cols-12 h-full w-full opacity-10">
-                <!-- Grid pattern decoration -->
-                <div class="col-span-12 h-full border-l border-t border-cyan-500/30"></div>
-            </div>
-        </div>
-
-        <div class="container mx-auto px-6 relative z-10 text-center">
-            <h2 id="hero-sub" class="text-cyan-500 font-[Orbitron] tracking-[0.5em] text-xs md:text-sm mb-4 opacity-0">CREATIVE DEVELOPER & DESIGNER</h2>
-            <h1 id="hero-title" class="text-6xl md:text-9xl font-[Orbitron] font-black leading-none tracking-tighter opacity-0">
-                LEVEL <br><span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">UP.</span>
-            </h1>
-            <p id="hero-desc" class="max-w-lg mx-auto mt-8 text-gray-400 font-[Inter] opacity-0">
-                Building immersive digital experiences where high-performance code meets cinematic design.
-            </p>
-            <div id="hero-cta" class="mt-12 opacity-0">
-                <button class="px-8 py-4 border border-cyan-500 text-cyan-500 font-[Orbitron] text-xs tracking-widest hover:bg-cyan-500 hover:text-black transition-all duration-300">
-                    EXPLORE CORE
-                </button>
-            </div>
-        </div>
-
-        <!-- Scroll Indicator -->
-        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 animate-bounce opacity-30 text-xs tracking-[0.3em] font-[Orbitron]">
-            SCROLL_DOWN
-        </div>
-    </section>
-
-    <!-- Work Section -->
-    <section id="work" class="py-32 bg-[#080808]">
-        <div class="container mx-auto px-6">
-            <div class="flex justify-between items-end mb-20">
-                <div>
-                    <h2 class="text-cyan-500 font-[Orbitron] text-sm tracking-widest mb-2">SELECTED_WORKS</h2>
-                    <h3 class="text-4xl md:text-6xl font-black font-[Orbitron]">PROJECTS.</h3>
-                </div>
-                <div class="text-gray-500 text-sm font-[Inter]">01 / 04</div>
+    <!-- Contact Section -->
+    <section id="contact" class="py-24 px-6 relative">
+        <div class="max-w-6xl mx-auto">
+            <div class="reveal text-center mb-16">
+                <p class="section-subtitle mb-3">Join the Party</p>
+                <h2 class="section-title glow-cyan">MULTIPLAYER</h2>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
-                <!-- Project 1 -->
-                <div class="project-card group cursor-pointer">
-                    <div class="relative overflow-hidden aspect-video bg-zinc-900">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent z-10 opacity-60"></div>
-                        <img src="https://images.unsplash.com/photo-1614850523296-d8c1afc3d400?q=80&w=1000&auto=format&fit=crop" alt="Project" class="w-full h-full object-cover scale-110 group-hover:scale-100 transition-transform duration-700">
-                    </div>
-                    <div class="mt-6">
-                        <h4 class="text-2xl font-[Orbitron] font-bold">CYBER_PUNK_2077</h4>
-                        <p class="text-gray-500 text-sm mt-2 tracking-widest uppercase">UI / UX & 3D WEB</p>
-                    </div>
-                </div>
-
-                <!-- Project 2 -->
-                <div class="project-card group cursor-pointer mt-0 md:mt-24">
-                    <div class="relative overflow-hidden aspect-video bg-zinc-900">
-                        <div class="absolute inset-0 bg-gradient-to-t from-black to-transparent z-10 opacity-60"></div>
-                        <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1000&auto=format&fit=crop" alt="Project" class="w-full h-full object-cover scale-110 group-hover:scale-100 transition-transform duration-700">
-                    </div>
-                    <div class="mt-6">
-                        <h4 class="text-2xl font-[Orbitron] font-bold">NEURAL_NET</h4>
-                        <p class="text-gray-500 text-sm mt-2 tracking-widest uppercase">AI INTERFACE</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- About Section -->
-    <section id="about" class="py-32 relative overflow-hidden">
-        <div class="container mx-auto px-6">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
-                <div class="relative">
-                    <div class="w-full aspect-square bg-cyan-500/10 border border-cyan-500/20 relative">
-                        <div class="absolute inset-4 border border-cyan-500/10"></div>
-                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop" alt="About" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
-                    </div>
-                    <!-- Floating UI Elements -->
-                    <div class="absolute -bottom-6 -right-6 bg-black border border-cyan-500/50 p-6 font-[Orbitron] text-xs text-cyan-400 hidden md:block">
-                        STATUS: <span class="animate-pulse">ONLINE</span>
-                    </div>
-                </div>
-                <div>
-                    <h2 class="text-cyan-500 font-[Orbitron] text-sm tracking-widest mb-2">SYSTEM_BIO</h2>
-                    <h3 class="text-4xl md:text-5xl font-black font-[Orbitron] mb-8">I CREATE <br>DIGITAL REALMS.</h3>
-                    <p class="text-gray-400 text-lg leading-relaxed font-[Inter]">
-                        Driven by the fusion of aesthetic perfection and technical precision. I specialize in building high-end web applications that feel like a premium gaming experience.
+            <div class="grid md:grid-cols-2 gap-12 items-start">
+                <div class="reveal">
+                    <h3 class="font-orbitron text-xl font-bold mb-4 glow-magenta">READY TO COLLABORATE?</h3>
+                    <p class="text-white/60 text-lg leading-relaxed mb-8">
+                        Whether it's a new project, a creative challenge, or just a friendly chat about games — 
+                        I'd love to hear from you. Let's build something legendary together.
                     </p>
-                    <div class="mt-12 grid grid-cols-2 gap-8">
-                        <div>
-                            <h4 class="text-cyan-400 font-[Orbitron] text-xs mb-2 tracking-widest">SKILLS_01</h4>
-                            <ul class="text-sm text-gray-500 space-y-2">
-                                <li>React / Next.js</li>
-                                <li>Three.js / WebGL</li>
-                                <li>GSAP / Animation</li>
-                            </ul>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-neon-cyan text-lg">📧</div>
+                            <div>
+                                <div class="font-space-mono text-xs text-white/30 tracking-wider">EMAIL</div>
+                                <div class="text-white/80">hello@playerone.dev</div>
+                            </div>
                         </div>
-                        <div>
-                            <h4 class="text-cyan-400 font-[Orbitron] text-xs mb-2 tracking-widest">SKILLS_02</h4>
-                            <ul class="text-sm text-gray-500 space-y-2">
-                                <li>Tailwind / CSS3</li>
-                                <li>Node.js / Backend</li>
-                                <li>UI Design / Figma</li>
-                            </ul>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-neon-magenta text-lg">📍</div>
+                            <div>
+                                <div class="font-space-mono text-xs text-white/30 tracking-wider">LOCATION</div>
+                                <div class="text-white/80">Cyberspace, Earth</div>
+                            </div>
                         </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-lg bg-white/5 flex items-center justify-center text-neon-yellow text-lg">🎮</div>
+                            <div>
+                                <div class="font-space-mono text-xs text-white/30 tracking-wider">STATUS</div>
+                                <div class="text-white/80">Open to Collaboration</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4 mt-8">
+                        <a href="#" class="w-11 h-11 rounded-lg bg-white/5 flex items-center justify-center text-white/40 hover:text-neon-cyan hover:bg-neon-cyan/10 hover:border-neon-cyan/30 border border-white/10 transition-all duration-300">𝕏</a>
+                        <a href="#" class="w-11 h-11 rounded-lg bg-white/5 flex items-center justify-center text-white/40 hover:text-neon-magenta hover:bg-neon-magenta/10 hover:border-neon-magenta/30 border border-white/10 transition-all duration-300">GH</a>
+                        <a href="#" class="w-11 h-11 rounded-lg bg-white/5 flex items-center justify-center text-white/40 hover:text-neon-yellow hover:bg-neon-yellow/10 hover:border-neon-yellow/30 border border-white/10 transition-all duration-300">LI</a>
+                        <a href="#" class="w-11 h-11 rounded-lg bg-white/5 flex items-center justify-center text-white/40 hover:text-neon-green hover:bg-neon-green/10 hover:border-neon-green/30 border border-white/10 transition-all duration-300">DR</a>
+                    </div>
+                </div>
+
+                <div class="reveal reveal-delay-2">
+                    <div class="contact-card">
+                        <h3 class="font-orbitron text-lg font-bold mb-6 glow-cyan">SEND MESSAGE</h3>
+                        <form class="space-y-4" onsubmit="handleSubmit(event)">
+                            <div>
+                                <label class="font-space-mono text-xs tracking-wider text-white/30 mb-2 block">PLAYER NAME *</label>
+                                <input type="text" class="form-input" placeholder="Your name here..." required>
+                            </div>
+                            <div>
+                                <label class="font-space-mono text-xs tracking-wider text-white/30 mb-2 block">EMAIL *</label>
+                                <input type="email" class="form-input" placeholder="your@email.com" required>
+                            </div>
+                            <div>
+                                <label class="font-space-mono text-xs tracking-wider text-white/30 mb-2 block">SUBJECT</label>
+                                <input type="text" class="form-input" placeholder="Quest title...">
+                            </div>
+                            <div>
+                                <label class="font-space-mono text-xs tracking-wider text-white/30 mb-2 block">MESSAGE *</label>
+                                <textarea class="form-input" rows="5" placeholder="Your quest description..." required style="resize: vertical;"></textarea>
+                            </div>
+                            <button type="submit" class="btn-primary w-full mt-4">
+                                <span>🚀 SEND MESSAGE</span>
+                            </button>
+                        </form>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Footer / Contact -->
-    <footer id="contact" class="py-20 border-t border-zinc-900">
-        <div class="container mx-auto px-6 text-center">
-            <h2 class="text-4xl md:text-7xl font-black font-[Orbitron] mb-12">READY TO <br><span class="text-cyan-500">PLAY?</span></h2>
-            <a href="mailto:hello@neon-os.com" class="text-xl md:text-3xl hover:text-cyan-400 transition-colors font-[Inter] border-b-2 border-cyan-500 pb-2">
-                hello@neon-os.com
-            </a>
-            <div class="mt-24 flex flex-col md:flex-row justify-between items-center text-xs text-gray-600 font-[Orbitron] tracking-[0.3em]">
-                <p>© 2026 NEON_OS. ALL RIGHTS RESERVED.</p>
-                <div class="flex space-x-8 mt-8 md:mt-0">
-                    <a href="#" class="hover:text-white transition-colors">TWITTER</a>
-                    <a href="#" class="hover:text-white transition-colors">GITHUB</a>
-                    <a href="#" class="hover:text-white transition-colors">DRIBBBLE</a>
-                </div>
+    <!-- Footer -->
+    <footer class="py-12 px-6 border-t border-white/5">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="font-orbitron font-bold text-lg tracking-wider">
+                P<span class="text-neon-cyan">LAYER</span> ONE
+            </div>
+            <div class="font-space-mono text-xs text-white/30 tracking-wider">
+                © 2025 — CRAFTED WITH ♥ & ☕
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 rounded-full bg-neon-green animate-pulse"></div>
+                <span class="font-space-mono text-xs text-white/30">ONLINE</span>
             </div>
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <!-- JavaScript -->
+    <script>
+        // ============================================
+        // CUSTOM CURSOR
+        // ============================================
+        const cursor = document.getElementById('cursor');
+        const cursorDot = document.getElementById('cursor-dot');
+        let mouseX = 0, mouseY = 0;
+        let cursorX = 0, cursorY = 0;
+
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            cursorDot.style.left = mouseX - 2.5 + 'px';
+            cursorDot.style.top = mouseY - 2.5 + 'px';
+        });
+
+        function animateCursor() {
+            cursorX += (mouseX - cursorX) * 0.15;
+            cursorY += (mouseY - cursorY) * 0.15;
+            cursor.style.left = cursorX - 10 + 'px';
+            cursor.style.top = cursorY - 10 + 'px';
+            requestAnimationFrame(animateCursor);
+        }
+        animateCursor();
+
+        // Hover effects
+        document.querySelectorAll('a, button, .quest-card, .stat-card, .skill-item, input, textarea').forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+        });
+
+        // ============================================
+        // PARTICLES
+        // ============================================
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.opacity = Math.random() * 0.5 + 0.1;
+                this.color = Math.random() > 0.5 ? '0, 240, 255' : '255, 0, 255';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${this.color}, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        for (let i = 0; i < 80; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            // Draw connections
+            particles.forEach((a, i) => {
+                particles.slice(i + 1).forEach(b => {
+                    const dx = a.x - b.x;
+                    const dy = a.y - b.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.strokeStyle = `rgba(0, 240, 255, ${0.08 * (1 - dist / 120)})`;
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // ============================================
+        // LOADING SCREEN
+        // ============================================
+        const loadPercentage = document.getElementById('load-percentage');
+        const loadStatus = document.getElementById('load-status');
+        let loadProgress = 0;
+
+        const loadMessages = [
+            'LOADING ASSETS...', 'INITIALIZING ENGINE...', 'LOADING TEXTURES...',
+            'RENDERING WORLD...', 'SPAWNING ELEMENTS...', 'ALMOST READY...',
+            'FINALIZING...', 'ENTERING GAME...' ];
+
+        const loadInterval = setInterval(() => {
+            loadProgress += Math.random() * 8 + 2;
+            if (loadProgress > 100) loadProgress = 100;
+            loadPercentage.textContent = Math.floor(loadProgress) + '%';
+            const msgIndex = Math.min(Math.floor(loadProgress / 15), loadMessages.length - 1);
+            loadStatus.textContent = loadMessages[msgIndex];
+
+            if (loadProgress >= 100) {
+                clearInterval(loadInterval);
+                setTimeout(() => {
+                    document.getElementById('loader').classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }, 500);
+            }
+        }, 100);
+
+        // ============================================
+        // TYPING EFFECT
+        // ============================================
+        const typingTexts = [
+            'Creative Developer',
+            'UI/UX Designer',
+            'Game Enthusiast',
+            'Digital Craftsman',
+            'Full Stack Wizard'
+        ];
+        let textIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingElement = document.getElementById('typing-text');
+
+        function typeEffect() {
+            const current = typingTexts[textIndex];
+            if (isDeleting) {
+                typingElement.textContent = current.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingElement.textContent = current.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let speed = isDeleting ? 30 : 80;
+
+            if (!isDeleting && charIndex === current.length) {
+                speed = 2000;
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                textIndex = (textIndex + 1) % typingTexts.length;
+                speed = 500;
+            }
+
+            setTimeout(typeEffect, speed);
+        }
+        typeEffect();
+
+        // ============================================
+        // SCROLL REVEAL
+        // ============================================
+        const revealElements = document.querySelectorAll('.reveal');
+
+        function checkReveal() {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach(el => {
+                const elementTop = el.getBoundingClientRect().top;
+                if (elementTop < windowHeight - 80) {
+                    el.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', checkReveal);
+        checkReveal();
+
+        // ============================================
+        // COUNTER ANIMATION
+        // ============================================
+        const counters = document.querySelectorAll('.stat-value, .counter');
+        let countersAnimated = false;
+
+        function animateCounters() {
+            if (countersAnimated) return;
+            const aboutSection = document.getElementById('about');
+            if (!aboutSection) return;
+            const rect = aboutSection.getBoundingClientRect();
+            if (rect.top < window.innerHeight - 100) {
+                countersAnimated = true;
+                counters.forEach(counter => {
+                    const target = parseInt(counter.getAttribute('data-target'));
+                    if (isNaN(target)) return;
+                    let current = 0;
+                    const increment = target / 60;
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            counter.textContent = target;
+                            clearInterval(timer);
+                        } else {
+                            counter.textContent = Math.floor(current);
+                        }
+                    }, 30);
+                });
+
+                // Animate stat bars
+                document.querySelectorAll('.stat-bar-fill').forEach(bar => {
+                    const width = bar.getAttribute('data-width');
+                    if (width) {
+                        setTimeout(() => {
+                            bar.style.width = width + '%';
+                        }, 500);
+                    }
+                });
+
+                // Animate skill bars
+                document.querySelectorAll('.skill-bar-fill').forEach(bar => {
+                    const width = bar.getAttribute('data-width');
+                    if (width) {
+                        setTimeout(() => {
+                            bar.style.width = width + '%';
+                        }, 800);
+                    }
+                });
+            }
+        }
+
+        window.addEventListener('scroll', animateCounters);
+        animateCounters();
+
+        // ============================================
+        // NAVBAR SCROLL EFFECT
+        // ============================================
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.style.background = 'rgba(5, 5, 16, 0.9)';
+                navbar.style.backdropFilter = 'blur(20px)';
+                navbar.style.borderBottom = '1px solid rgba(0, 240, 255, 0.1)';
+            } else {
+                navbar.style.background = 'transparent';
+                navbar.style.backdropFilter = 'none';
+                navbar.style.borderBottom = 'none';
+            }
+        });
+
+        // ============================================
+        // MOBILE MENU
+        // ============================================
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            const hamburger = document.getElementById('hamburger');
+            menu.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            document.getElementById('mobileMenu').classList.remove('active');
+            document.getElementById('hamburger').classList.remove('active');
+        }
+
+        // ============================================
+        // FORM HANDLER
+        // ============================================
+        function handleSubmit(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span>✓ MESSAGE SENT!</span>';
+            btn.style.background = 'linear-gradient(135deg, #00ff88, #00f0ff)';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.style.background = '';
+                e.target.reset();
+            }, 3000);
+        }
+
+        // ============================================
+        // PARALLAX ON HERO
+        // ============================================
+        window.addEventListener('scroll', () => {
+            const scrolled = window.scrollY;
+            const hero = document.querySelector('.hero-content');
+            if (hero && scrolled < window.innerHeight) {
+                hero.style.transform = `translateY(${scrolled * 0.3}px)`;
+                hero.style.opacity = 1 - (scrolled / (window.innerHeight * 0.7));
+            }
+        });
+
+        // ============================================
+        // SMOOTH SCROLL
+        // ============================================
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ============================================
+        // MAGNETIC BUTTONS
+        // ============================================
+        document.querySelectorAll('.btn-primary, .hero-tag').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.15}px, ${y * 0.15}px)`;
+            });
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = '';
+            });
+        });
+
+        // ============================================
+        // TILT EFFECT ON CARDS
+        // ============================================
+        document.querySelectorAll('.quest-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width;
+                const y = (e.clientY - rect.top) / rect.height;
+                const rotateX = (y - 0.5) * -10;
+                const rotateY = (x - 0.5) * 10;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = '';
+            });
+        });
+
+        // ============================================
+        // KEYBOARD EASTER EGG
+        // ============================================
+        let konamiCode = [];
+        const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown'];
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.key);
+            konamiCode = konamiCode.slice(-4);
+            if (konamiCode.join(',') === konamiSequence.join(',')) {
+                document.body.style.filter = 'hue-rotate(180deg)';
+                setTimeout(() => {
+                    document.body.style.filter = '';
+                }, 3000);
+            }
+        });
+    </script>
 </body>
 </html>
